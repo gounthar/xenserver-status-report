@@ -4,7 +4,7 @@
 Summary:        A program that generates status reports for a XenServer host
 Name:           xenserver-status-report
 Version: 2.1.2
-Release: 1%{?xsrel}.3%{?dist}
+Release: 1%{?xsrel}.4%{?dist}
 License:        GPLv2+
 Source0: xenserver-status-report-2.1.2.tar.gz
 # XCP-ng patches. We keep rebasing on XenServer's package: these patches
@@ -24,6 +24,8 @@ Patch1005: journal.patch
 BuildArch:      noarch
 %if 0%{?xenserver} < 9
 BuildRequires:  help2man
+# help2man runs xen-bugtool
+BuildRequires:  python3-defusedxml
 %endif
 # Same code is used for XS8/python2 and XS9/python3
 # we disable the shebang check here
@@ -137,6 +139,11 @@ ln %{buildroot}/%{_mandir}/man1/%{bin0_name}.1 \
 %endif
 
 %changelog
+* Tue Dec 29 2026 Bruno Verachten <gounthar@gmail.com> - 2.1.2-1.4
+- Build for XCP-ng 8 again: help2man runs xen-bugtool, which needs
+  python3-defusedxml
+- Correction to 2.1.2-1.3: Kitten has acpica-tools for riscv64, in CRB
+
 * Tue Dec 29 2026 Bruno Verachten <gounthar@gmail.com> - 2.1.2-1.3
 - Recommend acpica-tools, biosdevname, bridge-utils and openvswitch instead
   of requiring them: AlmaLinux Kitten doesn't have them for riscv64
