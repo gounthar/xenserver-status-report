@@ -4,7 +4,7 @@
 Summary:        A program that generates status reports for a XenServer host
 Name:           xenserver-status-report
 Version: 2.1.2
-Release: 1%{?xsrel}.2%{?dist}
+Release: 1%{?xsrel}.3%{?dist}
 License:        GPLv2+
 Source0: xenserver-status-report-2.1.2.tar.gz
 # XCP-ng patches. We keep rebasing on XenServer's package: these patches
@@ -25,7 +25,6 @@ BuildArch:      noarch
 %if 0%{?xenserver} < 9
 BuildRequires:  help2man
 %endif
-BuildRequires:  python3-defusedxml
 # Same code is used for XS8/python2 and XS9/python3
 # we disable the shebang check here
 %global __brp_mangle_shebangs %nil
@@ -39,13 +38,13 @@ BuildRequires:  python3-defusedxml
 # properly (like Python modules) and which should thus remain requirements,
 # and packages that enhance the current one and could thus be recommended
 # rather than required.
-Requires:       acpica-tools
+Recommends:     acpica-tools
 %if 0%{?xenserver} < 9
 Requires:       arptables
 %endif
 Requires:       binutils
-Requires:       biosdevname
-Requires:       bridge-utils
+Recommends:     biosdevname
+Recommends:     bridge-utils
 Requires:       chrony
 Requires:       coreutils
 Requires:       device-mapper
@@ -76,7 +75,7 @@ Requires:       lldpad
 %endif
 Requires:       lvm2
 Requires:       mdadm
-Requires:       openvswitch
+Recommends:     openvswitch
 Requires:       pciutils
 Requires:       procps-ng
 Requires:       python3
@@ -91,6 +90,9 @@ Requires:       xapi-xe
 Requires:       xen-dom0-tools
 Requires:       xenopsd-xc
 Requires:       xen-tools
+
+# Recommends above: not packaged for riscv64 in AlmaLinux Kitten (acpica-tools:
+# only in CRB). xen-bugtool leaves the output of a missing program empty.
 
 %define bin0_name xen-bugtool
 
@@ -135,6 +137,11 @@ ln %{buildroot}/%{_mandir}/man1/%{bin0_name}.1 \
 %endif
 
 %changelog
+* Tue Dec 29 2026 Bruno Verachten <gounthar@gmail.com> - 2.1.2-1.3
+- Recommend acpica-tools, biosdevname, bridge-utils and openvswitch instead
+  of requiring them: AlmaLinux Kitten doesn't have them for riscv64
+- Drop the build dependency on python3-defusedxml, nothing uses it
+
 * Fri Dec 04 2026 Yann Dirson <yann.dirson@vates.tech> - 2.1.2-1.2
 - Comment out hwloc-bugtool-plugin dependency
 - Add collection of journald logs
